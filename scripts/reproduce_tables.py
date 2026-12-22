@@ -56,7 +56,7 @@ P2 = {('SRF_deskew', 'off'): (2.86, 1.32, 2.61, 1.94, 2.26), ('SRF_deskew', 'on'
 print(f"{'':18s}{'filter':>7s}" + ''.join(f'{h:>8s}' for h in ('leg 1', 'leg 2', 'leg 3', 'leg 4', 'RMS')))
 for (c, f), p in P2.items(): v = [float(r[c + '_err_m']) for r in F if r['filter'] == f]; print(f'{LABEL[c]:18s}{f:>7s}' + ''.join(f'{check(x, y):>8s}' for x, y in zip(v + [rms(v)], p)))
 
-print('\nEXPERIMENT 1  slope of the heading error against the turn rate, line through the origin (deg per rad/s); prediction', check(np.degrees(.080), 4.58)); T = read_csv(D / 'turns.csv')
+print('\nEXPERIMENT 1  slope of the heading error against the turn rate, line through the origin (deg per rad/s); prediction for the mean sweep time of 0.084 s', check(np.degrees(.084), 4.81)); T = read_csv(D / 'turns.csv')
 for s, k, p, q in (('1', 'SRF_raw', (4.73, 4.46, 5.00), 3.30), ('1', 'SRF_deskew', (.20, .01, .40), .25), ('2', 'SRF_raw', (4.61, 4.32, 4.90), 3.22), ('2', 'SRF_deskew', (.33, -.02, .67), .43), ('live', 'SRF_deskew', (.27, -.05, .59), None)):
     w, e = np.array([(abs(float(r['rate_rad_s'])), float(r[k + '_deg'])) for r in T if r['session'] == s]).T; b = (w @ e) / (w @ w); h = stats.t.ppf(.975, len(w) - 1) * np.sqrt(((e - b * w) ** 2).sum() / (len(w) - 1) / (w @ w)); f = stats.linregress(w, e)
     print(f'  session {s:5s}{k:11s} {len(w):2d} turns: slope', check(b, p[0]), '[', check(b - h, p[1]), ',', check(b + h, p[2]), ']  RMS', check(rms(e), q) if q else f'{rms(e):.2f} (not in the paper)', f'deg;  for comparison, with a free intercept: slope {f.slope:.2f} +- {stats.t.ppf(.975, len(w) - 2) * f.stderr:.2f}, intercept {f.intercept:.2f} deg')
