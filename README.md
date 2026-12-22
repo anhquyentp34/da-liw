@@ -2,25 +2,124 @@
 
 Supplementary material of the paper **Degeneracy-Aware Fusion of Laser Range Flow, Wheel Encoders and Gyroscope on a Four-Wheel Omnidirectional Robot** (manuscript, not yet peer reviewed).
 
-Video of Experiments 2 to 5, with English and Vietnamese captions: https://youtu.be/d7aQZIBdqX8
+A laser scanner alone loses distance in a long narrow corridor. Below, the robot drives through two of them. Black is the reference, blue is laser odometry (SRF + deskew), orange is wheel odometry (WO), green is DA-LIW, which fuses laser, wheels and gyroscope.
 
-Everything here runs with Python 3.8 or newer on any computer. ROS is not needed. `bag_to_video.py` also needs `ffmpeg`.
+![Playback of Experiment 5 through the two narrow corridors](images/E5_narrow_corridors.gif)
+
+**Full video, 10 minutes, English and Vietnamese captions: https://youtu.be/d7aQZIBdqX8**
+
+Contents: [Real robot](#recorded-on-a-real-robot) · [Run it](#run-it) · [Read the results](#read-the-results) · [Runs](#runs) · [Data files](#data-files) · [Topics](#topics-in-the-bags-ros-1)
+
+## Recorded on a real robot
+
+No run is simulated. All recordings in `bags/` come from this robot on the evening of 21 December 2026, on one floor of a university building.
+
+<img src="images/robot.jpg" alt="The four-wheel omnidirectional robot with its laser scanner, camera, computer, motor drivers, battery and wheels" width="420">
+
+The photo was taken before these runs. The next pictures were taken during three of them. Top: the view of the camera on the robot. Bottom: the navigation screen of the robot at the same moment.
+
+![Camera view and navigation screen during E3on, E4 and E5](images/onboard.jpg)
+
+You can check this against the data:
+
+* `python scripts/bag_info.py E5 bags/E5.bag` prints when a recording was made. The clock on the screen of the robot read 21:37, 21:47 and 21:57 in the pictures; E3on was recorded from 21:35 to 21:38, E4 from 21:40 to 21:53 and E5 from 21:56 to 22:10 (UTC+7).
+* The same script prints the noise of the sensors. While the robot waits at a stop, the range of a laser beam varies by about 2 cm (standard deviation) and 4 to 10 % of the beams have no return.
+* The images are single frames without people. The recordings contain no camera images, for privacy.
+
+## Run it
+
+You need Python 3.8 or newer. ROS is not needed. `ffmpeg` is needed only to make videos.
+
+**1. Download** (about 120 MB)
 
 ```
-git clone https://github.com/anhquyentp34/da-liw.git && cd da-liw      # about 115 MB
+git clone https://github.com/anhquyentp34/da-liw.git
+cd da-liw
+```
+
+Without git: green button *Code*, then *Download ZIP*.
+
+**2. Install**
+
+```
+python -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python scripts/reproduce_tables.py                               # seconds: Tables 1 and 2 and the numbers in the text
-python scripts/bag_to_table.py E5 bags/E5.bag                    # about a minute: raw recording -> reference -> leg errors
-python scripts/filter_replay.py                                  # about a minute: replays the fusion, covariance and wheel scale
-python scripts/bag_to_video.py E5 video/E5.mp4 bags/E5.bag       # a few minutes: playback of the recording
 ```
 
-| Script | Starts from | What it checks |
+**3. Recompute the tables of the paper** (seconds)
+
+```
+python scripts/reproduce_tables.py
+```
+
+The first lines are Table 1 and the last line must be `ALL NUMBERS AGREE WITH THE PAPER`:
+
+```
+TABLE 1  RMS end-of-leg position error (m); number of legs in the first line
+                     E2 static (4)      E3 off (4)       E3 on (4)     E4 wide (6)   E4 other (18)   E5 narrow (5)   E5 other (12)
+WO                            1.84            2.28            1.65            3.09            1.70            4.83            3.70
+SRF + deskew                  0.31            1.92            1.12            0.84            0.07            2.81            0.10
+DA-LIW w/o LiDAR              0.64            0.72            0.48            1.18            0.72            1.45            1.86
+DA-LIW w/o wheel              0.26            2.07            1.05            0.71            0.10            2.32            0.18
+DA-LIW                        0.26            1.03            0.74            0.60            0.28            0.89            0.31
+```
+
+**4. Start from a raw recording** (about a minute)
+
+```
+python scripts/bag_to_table.py E5 bags/E5.bag
+```
+
+This registers the laser scans to the map at every stop, without any odometry, and measures each odometry against it. The value of the paper stands in brackets:
+
+```
+RMS other (12 legs): WO 3.70 (3.70); SRF + deskew 0.10 (0.10); DA-LIW w/o LiDAR 1.86 (1.86); DA-LIW w/o wheel 0.18 (0.18); DA-LIW 0.31 (0.31)
+RMS narrow (5 legs): WO 4.84 (4.83); SRF + deskew 2.81 (2.81); DA-LIW w/o LiDAR 1.45 (1.45); DA-LIW w/o wheel 2.32 (2.32); DA-LIW 0.89 (0.89)
+```
+
+The other runs work the same way: `E2`, `E2b`, `E3off`, `E3on`, `E4`.
+
+**5. Replay the fusion filter** (about a minute)
+
+```
+python scripts/filter_replay.py
+```
+
+It repeats the paragraph "Covariance and wheel scale" of the paper and also ends with `ALL NUMBERS AGREE WITH THE PAPER`.
+
+**6. Make the playback video yourself** (a few minutes, needs `ffmpeg`)
+
+```
+python scripts/bag_to_video.py E5 video/E5.mp4 bags/E5.bag
+```
+
+If a script stops with `ModuleNotFoundError`, step 2 was not done in this terminal.
+
+## Read the results
+
+**Tables.** A *leg* is the motion between two stops. Each odometry is aligned with the reference at the start of a leg, and its error is the distance to the reference at the end. Smaller is better. `narrow` are the legs through corridors 1.7 to 1.8 m wide, `wide` those through long corridors about 3 m wide, `other` all the rest. What to look for: in the narrow corridors SRF + deskew has 2.81 m and DA-LIW 0.89 m; elsewhere SRF + deskew is the better one, 0.07 to 0.10 m against 0.28 to 0.31 m.
+
+**Playback.**
+
+![One frame of the playback with numbered parts](images/playback.png)
+
+1. The map with the path of every odometry. The black circle is the robot according to the reference. S and 1 to 5 are the stops.
+2. The colours: WO is wheels only, SRF + deskew is the laser corrected with the gyroscope, DA-LIW fuses all three.
+3. λ says how poorly the laser sees the motion along the corridor. Large means almost blind in that direction.
+4. The laser scan seen from the robot. In a corridor only two parallel walls are left.
+5. The ellipse is the covariance that DA-LIW gives the laser velocity. It stretches along the corridor, so that the wheels take over there. Red points are removed as moving.
+6. The distance of every odometry from the reference over time. In this frame SRF + deskew has just lost more than 2 m in the first narrow corridor.
+
+## Scripts
+
+| Script | Starts from | What it does |
 |---|---|---|
-| `reproduce_tables.py` | poses at the stops and errors of the turns (`data/`) | recomputes every value of Tables 1 and 2 and the numbers of Experiments 1 to 5; prints `ALL NUMBERS AGREE WITH THE PAPER` or marks each value that does not round to the printed one |
-| `bag_to_table.py` | the recording and the map only | registers the scans to the map at every stop from a grid of poses, without any odometry, reads each odometry at the same stops and prints the error of every leg next to the value used in the paper |
-| `filter_replay.py` | the recordings of Experiments 4 and 5 | replays the fusion filter with the published covariance, with constant ones and with a corrected wheel scale, and compares the errors with the paragraph "Covariance and wheel scale" |
-| `bag_to_video.py` | the recording and the map only | shows the map, the scan, the reference and the odometries, their distance from the reference, and the degeneracy of the range-flow solve |
+| `reproduce_tables.py` | poses at the stops and errors of the turns (`data/`) | recomputes every value of Tables 1 and 2 and the numbers of Experiments 1 to 5; marks each value that does not round to the printed one |
+| `bag_to_table.py` | the recording and the map only | registers the scans to the map at every stop from a grid of poses and prints the error of every leg next to the value used in the paper |
+| `filter_replay.py` | the recordings of Experiments 4 and 5 | replays the fusion filter with the published covariance, with constant ones and with a corrected wheel scale |
+| `bag_to_video.py` | the recording and the map only | makes the playback |
+| `bag_info.py` | the recording | date and time, rate of every topic, noise of the sensors at the stops |
 | `make_release_bag.py` | the original recordings | documents how the files in `bags/` were cut out of the originals |
 
 `bag_to_table.py` is a separate implementation of the registration. It was written for this package and does not share code with the one used for the paper, so small differences (about a centimetre) are expected. `filter_replay.py` is likewise a separate implementation of the filter that ran on the robot; its errors differ from the live ones by up to 0.05 m. It takes the output of SRF from the recordings and does not run SRF again.
@@ -62,4 +161,4 @@ In the video the black path between the stops is the registration of the scans t
 | `/odometry/filtered_si`, `/odometry/filtered_wi` | DA-LIW w/o wheel, DA-LIW w/o LiDAR |
 | `/move_base/goal`, `/move_base/result` | waypoints and arrival |
 
-No camera image is included. `SHA256SUMS` lists the checksum of every file (`sha256sum -c SHA256SUMS`).
+`SHA256SUMS` lists the checksum of every file (`sha256sum -c SHA256SUMS`).
