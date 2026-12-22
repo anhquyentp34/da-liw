@@ -2,7 +2,7 @@
 
 Supplementary material of the paper **Degeneracy-Aware Fusion of Laser Range Flow, Wheel Encoders and Gyroscope on a Four-Wheel Omnidirectional Robot** (manuscript, not yet peer reviewed).
 
-Video of Experiments 2 to 5, with English and Vietnamese captions: link to follow.
+Video of Experiments 2 to 5, with English and Vietnamese captions: https://youtu.be/d7aQZIBdqX8
 
 Everything here runs with Python 3.8 or newer on any computer. ROS is not needed. `bag_to_video.py` also needs `ffmpeg`.
 
