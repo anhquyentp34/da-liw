@@ -105,12 +105,12 @@ If a script stops with `ModuleNotFoundError`, step 2 was not done in this termin
 
 ![One frame of the playback with numbered parts](images/playback.png)
 
-1. The map with the path of every odometry. The square with four wheels is the robot according to the reference, a pink ellipse is a person; both are drawn larger than to scale here. S and 1 to 5 are the stops.
+1. The map with the path of every odometry. The square with four wheels is the robot according to the reference (0.50 m across), a pink ellipse is a person (0.70 x 0.35 m, a fixed size); on this map both are drawn larger than to scale. At every stop each odometry starts again from the reference, as for Table 1. S and 1 to 5 are the stops.
 2. The colours: WO is wheels only, SRF + deskew is the laser corrected with the gyroscope, DA-LIW fuses all three.
 3. λ says how poorly the laser sees the motion along the corridor. Large means almost blind in that direction.
 4. The laser scan seen from the robot, to scale. In a corridor only two parallel walls are left.
 5. The ellipse is the covariance that DA-LIW gives the laser velocity. It stretches along the corridor, so that the wheels take over there. Red points are removed as moving.
-6. The distance of every odometry from the reference over time. In this frame SRF + deskew has just lost more than 2 m in the first narrow corridor.
+6. The distance of every odometry from the reference since the last stop. In this frame SRF + deskew has just lost more than 2 m in the first narrow corridor.
 
 ## Scripts
 
@@ -139,6 +139,8 @@ If a script stops with `ModuleNotFoundError`, step 2 was not done in this termin
 | E5 | Experiment 5, route R, three laps | 18 | on | in laps 2 and 3, see `people.csv`; one person follows the robot through the narrow corridor 5-S in lap 2, where the camera, which looks ahead, sees nobody |
 
 In E2b the topic `/odometry/filtered` carries DA-LIW w/o wheel; DA-LIW itself was not computed in that run. Experiment 1 (in-place turns) is given as the error of every turn, and `bags/E1` holds the twelve turns of the second session, in the order of `turns.csv`.
+
+Without the restarts at the stops the errors add up over a run. `bag_to_video.py --once` shows this: in E5 the drift at the stops reaches 11.8 m for SRF + deskew and 4.3 m for DA-LIW, because DA-LIW goes 0.7 to 1.0 m too far on each of the five legs through the narrow corridors, always in the same direction. While the robot navigates, a localizer corrects this drift with the map.
 
 In the video the black path between the stops is the registration of the scans to the map, tracked from scan to scan. A leg on which this path misses the next stop is also tracked backwards from there, and the two parts are joined where they agree (one leg of E4). The paper uses the reference only at the stops.
 
