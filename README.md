@@ -154,6 +154,7 @@ In the video the black path between the stops is the registration of the scans t
 * `filter_replay_E3on.csv`: Table 2.
 * `figure3/*_tracks.csv`: the curves of Fig. 3 on the map (m): reference, WO, SRF + deskew with the filter off, DA-LIW with the filter off and on. Every curve starts again from the reference at every stop; a row of `nan` separates the legs.
 * `figure3/*_srf_filter_off.csv`: output of SRF when it is run again on the deskewed scans without removing any beam: stamp, arrival time, pose, velocity, variance of the yaw and covariance of the increment.
+* `srf_noise_replays_E5.csv`: along-axis error (% of the leg, negative: too short) of SRF + deskew on the five narrow legs of Experiment 5 in 32 replays: scans with moving points removed (`filter = on`) or not, 16 each; replay 0 uses the recorded ranges, the others add 0.1 mm of Gaussian noise. The largest loss is not repeatable, the sign is.
 * `turns.csv`: Experiment 1, heading error (deg) after every turn: sessions 1 and 2, replayed with and without deskew, and the six turns with live deskew.
 * `map/`: the occupancy map, 0.05 m per cell, built with Hector SLAM and cleaned by hand.
 
