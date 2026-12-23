@@ -6,13 +6,13 @@ A laser scanner alone loses distance in a long narrow corridor. Below, the robot
 
 ![Playback of Experiment 5 through the two narrow corridors](images/E5_narrow_corridors.gif)
 
-**Full video, 10 minutes, English and Vietnamese captions: https://youtu.be/d7aQZIBdqX8**
+**Full video, 12 minutes, English and Vietnamese captions: https://youtu.be/d7aQZIBdqX8**
 
 Contents: [Real robot](#recorded-on-a-real-robot) · [Run it](#run-it) · [Read the results](#read-the-results) · [Runs](#runs) · [Data files](#data-files) · [Topics](#topics-in-the-bags-ros-1)
 
 ## Recorded on a real robot
 
-No run is simulated. All recordings in `bags/` come from this robot on the evening of 21 December 2026, on one floor of a university building.
+No run is simulated. The recordings of Experiments 2 to 5 come from this robot on the evening of 21 December 2026, on one floor of a university building; the turns of Experiment 1 in `bags/E1` were recorded on 14 December.
 
 <img src="images/robot.jpg" alt="The four-wheel omnidirectional robot with its laser scanner, camera, computer, motor drivers, battery and wheels" width="420">
 
@@ -91,7 +91,8 @@ It repeats the paragraph "Covariance and wheel scale" of the paper and also ends
 **6. Make the playback video yourself** (a few minutes, needs `ffmpeg`)
 
 ```
-python scripts/bag_to_video.py E5 video/E5.mp4 bags/E5.bag
+python scripts/bag_to_video.py E5 video/E5.mp4 bags/E5.bag --filter-bag bags/E5.bag
+python scripts/turns_to_video.py video/E1.mp4 bags/E1
 ```
 
 If a script stops with `ModuleNotFoundError`, step 2 was not done in this terminal.
@@ -104,10 +105,10 @@ If a script stops with `ModuleNotFoundError`, step 2 was not done in this termin
 
 ![One frame of the playback with numbered parts](images/playback.png)
 
-1. The map with the path of every odometry. The black circle is the robot according to the reference. S and 1 to 5 are the stops.
+1. The map with the path of every odometry. The square with four wheels is the robot according to the reference, a pink ellipse is a person; both are drawn larger than to scale here. S and 1 to 5 are the stops.
 2. The colours: WO is wheels only, SRF + deskew is the laser corrected with the gyroscope, DA-LIW fuses all three.
 3. λ says how poorly the laser sees the motion along the corridor. Large means almost blind in that direction.
-4. The laser scan seen from the robot. In a corridor only two parallel walls are left.
+4. The laser scan seen from the robot, to scale. In a corridor only two parallel walls are left.
 5. The ellipse is the covariance that DA-LIW gives the laser velocity. It stretches along the corridor, so that the wheels take over there. Red points are removed as moving.
 6. The distance of every odometry from the reference over time. In this frame SRF + deskew has just lost more than 2 m in the first narrow corridor.
 
@@ -118,7 +119,9 @@ If a script stops with `ModuleNotFoundError`, step 2 was not done in this termin
 | `reproduce_tables.py` | poses at the stops and errors of the turns (`data/`) | recomputes every value of Tables 1 and 2 and the numbers of Experiments 1 to 5; marks each value that does not round to the printed one |
 | `bag_to_table.py` | the recording and the map only | registers the scans to the map at every stop from a grid of poses and prints the error of every leg next to the value used in the paper |
 | `filter_replay.py` | the recordings of Experiments 4 and 5 | replays the fusion filter with the published covariance, with constant ones and with a corrected wheel scale |
-| `bag_to_video.py` | the recording and the map only | makes the playback |
+| `bag_to_video.py` | the recording, the map and `people.csv` | makes the playback of Experiments 2 to 5 |
+| `turns_to_video.py` | the recordings of the turns and the map | makes the playback of Experiment 1 |
+| `people.py` | the recordings and the map | finds people walking near the robot in the laser scans and writes `people.csv` |
 | `bag_info.py` | the recording | date and time, rate of every topic, noise of the sensors at the stops |
 | `make_release_bag.py` | the original recordings | documents how the files in `bags/` were cut out of the originals |
 
@@ -130,19 +133,20 @@ If a script stops with `ModuleNotFoundError`, step 2 was not done in this termin
 |---|---|---|---|---|
 | E2 | Experiment 2, corridor C | 5 | off | nobody in the corridor; one person stays in the side passage at its start and shifts by about 1 m |
 | E2b | Experiment 2, second run, navigated with DA-LIW w/o wheel | 5 | off | nobody in the corridor; one person stays in the side passage at its start |
-| E3off | Experiment 3, corridor C, filter off | 5 | off | walks towards the robot on every leg |
-| E3on | Experiment 3, corridor C, filter on; replayed for Table 2 | 5 | on | walks towards the robot on every leg |
-| E4 | Experiment 4, loop L, three laps | 25 | on | on some legs, see `legs.csv` |
-| E5 | Experiment 5, route R, three laps | 18 | on | on some legs, see `legs.csv` |
+| E3off | Experiment 3, corridor C, filter off | 5 | off | one person walks towards the robot and past it on every leg, then turns round and follows it for 3 to 12 s |
+| E3on | Experiment 3, corridor C, filter on; replayed for Table 2 | 5 | on | one person walks towards the robot and past it on every leg; follows it for 8 to 9 s on legs 1 and 4 |
+| E4 | Experiment 4, loop L, three laps | 25 | on | on many legs, see `people.csv` and `legs.csv` |
+| E5 | Experiment 5, route R, three laps | 18 | on | in laps 2 and 3, see `people.csv`; one person follows the robot through the narrow corridor 5-S in lap 2, where the camera, which looks ahead, sees nobody |
 
-In E2b the topic `/odometry/filtered` carries DA-LIW w/o wheel; DA-LIW itself was not computed in that run. Experiment 1 (in-place turns) is given as the error of every turn.
+In E2b the topic `/odometry/filtered` carries DA-LIW w/o wheel; DA-LIW itself was not computed in that run. Experiment 1 (in-place turns) is given as the error of every turn, and `bags/E1` holds the twelve turns of the second session, in the order of `turns.csv`.
 
-In the video the black path between the stops is the registration of the scans to the map, tracked from scan to scan. The paper uses the reference only at the stops.
+In the video the black path between the stops is the registration of the scans to the map, tracked from scan to scan. A leg on which this path misses the next stop is also tracked backwards from there, and the two parts are joined where they agree (one leg of E4). The paper uses the reference only at the stops.
 
 ## Data files
 
 * `stops.csv`: the 63 stops: time window (s), waypoint, reference pose and the pose of every odometry (m, rad). `ref_corrected = 1` marks the one stop whose reference was replaced.
 * `legs.csv`: for every leg its group in Table 1, the 90th percentile of the degeneracy measure, and for E4 and E5 for how long the camera of the robot saw a person, how close, and in which direction the person walked.
+* `people.csv`: position (m) and direction of walking (rad) of every person in the map, found in the laser scans by `people.py`. A person is a small moving group of points in the free space of the map that walks at least 1.5 m. Someone who only stands is not listed.
 * `reference_grid_check.csv`: the first registration and the one from the grid of poses at every stop, with the share of scan points within 0.15 m of the map for both.
 * `filter_replay_E3on.csv`: Table 2.
 * `turns.csv`: Experiment 1, heading error (deg) after every turn: sessions 1 and 2, replayed with and without deskew, and the six turns with live deskew.
@@ -157,6 +161,7 @@ In the video the black path between the stops is the registration of the scans t
 | `/zed_imu`, `/wheel_encoder_joint_states` | gyroscope; speeds of the four wheels |
 | `/odom_wheel` | WO |
 | `/odom_srf`, `/srf_cov_odo` | SRF + deskew; covariance of its solve (`c00 c01 c02 c11 c12 c22` after the time stamp) |
+| `/re/odom_srf_raw`, `/re/odom_srf_desk` | only in `bags/E1`: SRF computed from the raw and from the deskewed scan of the same turn |
 | `/odometry/filtered` | DA-LIW |
 | `/odometry/filtered_si`, `/odometry/filtered_wi` | DA-LIW w/o wheel, DA-LIW w/o LiDAR |
 | `/move_base/goal`, `/move_base/result` | waypoints and arrival |
