@@ -6,7 +6,7 @@ A laser scanner alone loses distance in a long narrow corridor. Below, the robot
 
 ![Playback of Experiment 5 through the two narrow corridors](images/E5_narrow_corridors.gif)
 
-**Full video, 12 minutes, English and Vietnamese captions: https://youtu.be/d7aQZIBdqX8**
+**Video with English and Vietnamese captions: https://youtu.be/d7aQZIBdqX8**
 
 Contents: [Real robot](#recorded-on-a-real-robot) · [Run it](#run-it) · [Read the results](#read-the-results) · [Runs](#runs) · [Data files](#data-files) · [Topics](#topics-in-the-bags-ros-1)
 
@@ -119,6 +119,7 @@ If a script stops with `ModuleNotFoundError`, step 2 was not done in this termin
 | `reproduce_tables.py` | poses at the stops and errors of the turns (`data/`) | recomputes every value of Tables 1 and 2 and the numbers of Experiments 1 to 5; marks each value that does not round to the printed one |
 | `bag_to_table.py` | the recording and the map only | registers the scans to the map at every stop from a grid of poses and prints the error of every leg next to the value used in the paper |
 | `filter_replay.py` | the recordings of Experiments 4 and 5 | replays the fusion filter with the published covariance, with constant ones and with a corrected wheel scale |
+| `figure3.py` | the recordings of Experiments 4 and 5 and `data/figure3/` | recomputes the errors behind Fig. 3, with the dynamic scan filter off and on |
 | `bag_to_video.py` | the recording, the map and `people.csv` | makes the playback of Experiments 2 to 5 |
 | `turns_to_video.py` | the recordings of the turns and the map | makes the playback of Experiment 1 |
 | `people.py` | the recordings and the map | finds people walking near the robot in the laser scans and writes `people.csv` |
@@ -151,6 +152,8 @@ In the video the black path between the stops is the registration of the scans t
 * `people.csv`: position (m) and direction of walking (rad) of every person in the map, found in the laser scans by `people.py`. A person is a small moving group of points in the free space of the map that walks at least 1.5 m. Someone who only stands is not listed.
 * `reference_grid_check.csv`: the first registration and the one from the grid of poses at every stop, with the share of scan points within 0.15 m of the map for both.
 * `filter_replay_E3on.csv`: Table 2.
+* `figure3/*_tracks.csv`: the curves of Fig. 3 on the map (m): reference, WO, SRF + deskew with the filter off, DA-LIW with the filter off and on. Every curve starts again from the reference at every stop; a row of `nan` separates the legs.
+* `figure3/*_srf_filter_off.csv`: output of SRF when it is run again on the deskewed scans without removing any beam: stamp, arrival time, pose, velocity, variance of the yaw and covariance of the increment.
 * `turns.csv`: Experiment 1, heading error (deg) after every turn: sessions 1 and 2, replayed with and without deskew, and the six turns with live deskew.
 * `map/`: the occupancy map, 0.05 m per cell, built with Hector SLAM and cleaned by hand.
 
