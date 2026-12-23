@@ -6,7 +6,7 @@ A laser scanner alone loses distance in a long narrow corridor. Below, the robot
 
 ![Playback of Experiment 5 through the two narrow corridors](images/E5_narrow_corridors.gif)
 
-**Video with English and Vietnamese captions: https://youtu.be/d7aQZIBdqX8**
+**Video of all five experiments, English and Vietnamese captions: https://youtu.be/pHrv-keKk5A**
 
 Contents: [Real robot](#recorded-on-a-real-robot) · [Run it](#run-it) · [Read the results](#read-the-results) · [Runs](#runs) · [Data files](#data-files) · [Topics](#topics-in-the-bags-ros-1)
 
